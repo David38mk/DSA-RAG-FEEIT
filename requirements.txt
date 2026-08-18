@@ -23,3 +23,8 @@ uvicorn
 # Utilities
 numpy
 ollama
+
+# Validation / thesis figures
+pandas
+matplotlib
+seaborn

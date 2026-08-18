@@ -15,7 +15,7 @@ The assistant handles both **technical questions** (algorithms, data structures,
 | Vector store | ChromaDB (persistent, local) |
 | LLM | Groq API — primary: `llama-3.3-70b-versatile`, judge: `llama-3.1-8b-instant` |
 | UI | Streamlit (single-user, local) |
-| Parsing | PyPDF2, python-docx |
+| Parsing | pypdf (successor to PyPDF2), python-docx |
 | Logging | SQLite |
 
 Constraints by design: zero budget (free-tier APIs only), Macedonian language mandatory, cross-lingual MK↔EN retrieval required.
@@ -69,24 +69,24 @@ python -m evaluation.scripts.run_llm_judge
 #### `src/preprocessing/` — chunking
 | File | Purpose |
 |---|---|
-| `smart_chunker.py` | Code-aware chunking. Merges code fences across paragraph breaks; treats Q&A pairs as atomic; targets 1000–2000 char chunks. |
+| `smart_chunker.py` | Code-aware chunking. Merges code fences across paragraph breaks; treats Q&A pairs as atomic; targets 1000–1500 char chunks (min 300 to merge). |
 
 #### `src/embeddings/`
 | File | Purpose |
 |---|---|
-| `embedder.py` | Wrapper around the `intfloat/multilingual-e5-base` Sentence Transformer. |
-| `build_index.py` | Embeds the chunk corpus and writes to ChromaDB. |
+| `embedder.py` | **Legacy/unused.** A thin `intfloat/multilingual-e5-base` wrapper. The production embedder is `VectorStoreManager._create_embeddings`, not this. |
+| `build_index.py` | **Dead.** Imports `src.vectorstore.chroma_store`, which does not exist in the repo, so it cannot run. The real index build is `src/vectorstore/rebuild_vectorstore.py` → `VectorStoreManager.load_chunks`. |
 
 #### `src/vectorstore/`
 | File | Purpose |
 |---|---|
-| `vector_store_manager.py` | ChromaDB wrapper: collection lifecycle, search with cosine similarity and metadata filters. |
+| `vector_store_manager.py` | ChromaDB wrapper: collection lifecycle, HNSW vector search and metadata filters. **Production embedder/index path** (loads e5-base, normalizes, writes the `dsa_rag_test` collection). Note: distance metric is ChromaDB's default squared-L2, reported as `similarity = 1 − distance` (rank-equivalent to cosine, not literal cosine). |
 | `rebuild_vectorstore.py` | Utility to drop and rebuild the persistent index from scratch. |
 
 #### `src/retrieval/` — routing and retrieval
 | File | Purpose |
 |---|---|
-| `enhanced_language_detector.py` | Detects MK / EN / Latin-script MK. 25 MK word patterns; 100% accuracy on internal test set. |
+| `enhanced_language_detector.py` | Detects MK / EN / Latin-script MK. 38 MK word patterns across 6 categories; 100% accuracy on internal test set. |
 | `llm_intent_classifier.py` | LLM-based intent classifier (Groq). Used as the "slow path" in hybrid routing. |
 | `hybrid_smart_retriever.py` | **Production retriever.** Combines rule-based intent (fast) with LLM fallback (when confidence < 0.8). Implements `route_query()` (adaptive n_results: support queries fetch up to 20 short FAQ chunks; technical queries fetch 7 longer lecture chunks) and `hybrid_search()` (metadata-boosted re-ranking). |
 | `smart_retriever_v2.py` | Rule-based-only retriever from Phase 4. Imported but currently superseded by `hybrid_smart_retriever`. |
@@ -178,7 +178,7 @@ launch_app.py
             └─ src/telemetry/query_logger.py
 ```
 
-Everything outside this graph is either build-time tooling (`src/embeddings/build_index.py`, `src/vectorstore/rebuild_vectorstore.py`), evaluation, or legacy iterations kept for traceability.
+Everything outside this graph is either build-time tooling (`src/vectorstore/rebuild_vectorstore.py` — the working index builder), evaluation, or legacy iterations kept for traceability (`src/embeddings/build_index.py` is **dead** — it imports a non-existent `chroma_store` module).
 
 ---
 

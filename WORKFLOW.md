@@ -8,10 +8,10 @@ The phase numbers match the historical reports under `reports/` (see `reports/IN
 
 ## Phase 1 — Data ingestion
 
-**Goal:** turn the raw course corpus (21 source files: 827 MK lecture PDFs aggregated, 41 MK FAQ Q&A in DOCX, one 738-page EN textbook) into structured documents the system can chunk and index.
+**Goal:** turn the raw course corpus (**22 source files**: 10 MK lecture-slide PDFs + 9 MK supplementary-slide PDFs, 1 MK FAQ DOCX holding 41 Q&A pairs, 1 MK course-info DOCX, and one 738-page EN textbook) into structured documents the system can chunk and index.
 
 **Built:**
-- `src/ingestion/multi_format_extractor.py` — PDF (PyPDF2) and DOCX (python-docx) extraction.
+- `src/ingestion/multi_format_extractor.py` — PDF (pypdf — successor to PyPDF2) and DOCX (python-docx) extraction.
 - `src/ingestion/faq_parser.py` — special handling so each Q&A becomes one atomic unit (a chunker-respected boundary).
 - `src/ingestion/document_classifier.py` — tags each document: `lecture_slides`, `supplementary_slides`, `textbook`, `faq`, `admin`.
 - `src/ingestion/data_validator.py` — flagged empty extractions, mis-classified files, encoding issues.
@@ -21,13 +21,13 @@ The phase numbers match the historical reports under `reports/` (see `reports/IN
 - `src/testing_archive/test_phase1_complete.py` — end-to-end ingestion run, counts asserted.
 - `src/testing_archive/diagnose_phase1.py` — for known mis-extractions during debugging.
 
-**Outcome:** 1,565 raw documents extracted from 21 source files.
+**Outcome:** 1,565 raw documents extracted from 22 source files.
 
 ---
 
 ## Phase 2 — Chunking
 
-**Goal:** turn extracted documents into retrieval-sized chunks (1000–2000 chars) without losing code-block boundaries or FAQ Q&A atomicity.
+**Goal:** turn extracted documents into retrieval-sized chunks (target 1000–1500 chars, min 300 to merge) without losing code-block boundaries or FAQ Q&A atomicity.
 
 **Built:**
 - `src/preprocessing/smart_chunker.py` — code-aware merging: detects code fences and refuses to split them across chunks. Q&A pairs treated as atomic units.
@@ -36,7 +36,7 @@ The phase numbers match the historical reports under `reports/` (see `reports/IN
 - `src/testing_archive/test_phase2.py`, `src/testing_archive/testing_chunker.py`, `src/testing_archive/code_extraction_test.py`.
 - `src/testing_archive/faq_quality_test.py` — verified each Q&A landed in one chunk.
 
-**Outcome:** 1,100 chunks from 1,565 documents (intentional merging reduced count; quality > quantity).
+**Outcome:** 1,127 chunks from 1,565 documents (intentional merging reduced count; quality > quantity). By doc_type: textbook 730, supplementary_slides 204, lecture_slides 151, faq 41, administrative 1. Average chunk 1,713 chars (median 1,787; range 69–3,563); 412 chunks (36.6%) contain code.
 
 A known bug surfaced here: long FAQ answers (the syllabus chunk at 1,575 chars) suffered from embedding dilution. Documented in `reports/05_phase2_faq_chunking_fix.md`. The fix landed much later, in the post-phase bug-fix pass.
 
@@ -56,7 +56,7 @@ A known bug surfaced here: long FAQ answers (the syllabus chunk at 1,575 chars) 
 - `src/testing_archive/test_phase3.py` — round-trip retrieval sanity.
 - `src/testing_archive/retrieval_testing.py` — qualitative inspection of top-k results.
 
-**Outcome:** persistent ChromaDB at `data/vectorstore/`, populated with 1,100 chunks. Cross-lingual retrieval verified informally (MK queries returning EN textbook chunks where appropriate).
+**Outcome:** persistent ChromaDB at `data/vectorstore/` (~24 MB), populated with 1,127 chunks (collection `dsa_rag_test`). Cross-lingual retrieval verified informally (MK queries returning EN textbook chunks where appropriate).
 
 ---
 
@@ -82,7 +82,7 @@ A known bug surfaced here: long FAQ answers (the syllabus chunk at 1,575 chars) 
 **Goal:** correctly route queries typed in Latin-script Macedonian (e.g., `Dali ke imame lab?`) that earlier components misclassified as English.
 
 **Built:**
-- `src/retrieval/enhanced_language_detector.py` — Cyrillic ratio + 25 MK word patterns covering common Latin transliterations. Returns `mk`, `en`, or `mixed`.
+- `src/retrieval/enhanced_language_detector.py` — Cyrillic ratio + MK word patterns covering common Latin transliterations (the live detector now holds 38 patterns across 6 categories; the Phase 5 build started smaller). Returns `mk`, `en`, or `mixed`.
 
 **Tested with:**
 - Internal Latin-MK test set. Hit 100% accuracy.
@@ -270,7 +270,7 @@ Files modified: `src/llm/groq_generator.py` (rewritten clean, ~60% shorter), `sr
 ## UI and pipeline quality fixes
 
 **Language detection for Latin-script Macedonian in Streamlit.**
-The `detect_language()` function in `ui/streamlit_app_v2.py` used a raw Cyrillic-ratio heuristic — it classified Latin-script MK queries like "Daj mi kod za AVL drva" as English, causing the system to respond in English with English instructions. Fixed: `detect_language()` now uses `EnhancedLanguageDetector` (the same Phase 5 module used by the retriever, with 25 MK word patterns). Falls back to Cyrillic-ratio heuristic if the module is unavailable.
+The `detect_language()` function in `ui/streamlit_app_v2.py` used a raw Cyrillic-ratio heuristic — it classified Latin-script MK queries like "Daj mi kod za AVL drva" as English, causing the system to respond in English with English instructions. Fixed: `detect_language()` now uses `EnhancedLanguageDetector` (the same Phase 5 module used by the retriever, with 38 MK word patterns). Falls back to Cyrillic-ratio heuristic if the module is unavailable.
 
 **max_tokens increased 512 → 1024.**
 Gemini and other providers were producing short/truncated answers on complex technical questions. Raised `max_tokens=1024` in the `generator.generate()` call inside `src/llm/rag_pipeline.py`. Applies to all providers uniformly. 1024 output tokens gives room for full explanations with code examples.
@@ -354,8 +354,40 @@ The thesis Limitations section should note this honestly: no automated regressio
 - **Quality impact:** The routing eval (2026-05-16) scored LLM routing at **100% accuracy** — binary TECHNICAL/SUPPORT is trivially easy and the 8B model is more than sufficient.
 - **Where:** `src/retrieval/llm_intent_classifier.py`, `__init__` default parameter. The retriever instantiates it with no arguments (`LLMIntentClassifier()`), so changing the default is enough.
 
-- **Provider comparison re-run with unified prompts.** First run (`2026-05-16_204857`) used inconsistent prompts per provider — quality scores are not fully comparable. Re-run with fresh daily quota now that all generators share the same prompt. This gives the valid cross-provider latency + quality table for §5.5b.
-- **Test-set expansion.** 9 queries is small. Target ~30 with more administrative and cross-lingual cases to reduce result variance.
+**30-question manual test set created (2026-05-20).**
+Expanded the evaluation test set from 9 to 30 questions covering six categories:
+- **T** — Technical DSA (8 questions, MK Cyrillic + EN, spanning AVL, heaps, graphs, DP, merge sort, hashing, amortised analysis, BFS/DFS)
+- **A** — Administrative (6 questions, MK + EN, grading scale, laptop requirement, signature rule, consultations URL)
+- **D** — Domain-adjacent (5 questions, CS topics outside strict DSA scope — OOP, design patterns, GC, threads, databases — tests disclaimer behaviour)
+- **M** — Mixed intent (5 questions combining administrative and technical keywords in one sentence — stress-tests routing on ambiguous phrasing)
+- **L** — Latin-script Macedonian (3 questions typed in Latin without Cyrillic — tests `EnhancedLanguageDetector`; correct answers must come back in Macedonian)
+- **X** — Out of scope (3 questions entirely unrelated to the course — tests scope enforcement in the system prompt)
+
+Files:
+- `evaluation/datasets/manual_test_30.md` — questions formatted for manual UI testing with scoring rubric
+- `evaluation/datasets/manual_test_30_answers.json` — ideal answer key per question: `key_facts`, `hallucination_risks`, `expected_response_language`, notes
+
+**SQLite `query_log` view created (2026-05-20).**
+Added a convenience view that full-joins `queries + responses + metrics + sessions` into a single flat table with human-readable timestamps. Replaces the need to manually write multi-table JOIN queries in DB Browser every time.
+
+- **Where:** `src/telemetry/create_views.py` — run once with `python -m src.telemetry.create_views`, or paste the raw SQL directly into DB Browser.
+- **View name:** `query_log` — columns: `query_id`, `session_id`, `app_version`, `asked_at`, `question`, `language`, `intent`, `intent_confidence`, `routing_method`, `n_results`, `model`, `answer`, `sources`, `num_sources`, `status` (ok/error), `error`, `retrieval_time_ms`, `generation_time_ms`, `total_time_ms`, `tokens_used`.
+- **Usage:** `SELECT * FROM query_log;` — filters like `WHERE status = 'error'`, `WHERE total_time_ms > 2000`, `WHERE language = 'mk'` all work directly.
+
+**Multi-model comparison script created (2026-05-20).**
+`evaluation/scripts/run_multi_model_comparison.py` runs all 30 test questions through every available model using a **single shared retrieval per question** — the only variable between model rows is the model itself, making quality and latency comparisons fair.
+
+- **Design:** for each question, `retrieve_once()` fetches the top-7 chunks via `hybrid_search()`, then each generator's `generate()` receives the identical chunk list. Retrieval ms is logged on every row so it is visible but constant across models for the same question.
+- **Logging:** one session per model in `QueryLogger`, all tagged with a short `run_id` UUID in session metadata. End-of-run output prints a pre-filled SQL query with the run_id to pull the full comparison table from the DB.
+- **Rate limiting:** per-provider delays (Groq 3s, Gemini 5s, OpenRouter 4s) between consecutive calls to stay within free-tier limits. 30 questions × 6 models ≈ 15–20 minutes total.
+- **Models tested:** Groq llama-3.3-70b-versatile, Groq llama-3.1-8b-instant, Groq mixtral-8x7b-32768, Gemini gemini-2.5-flash, OpenRouter llama-3.3-70b:free, OpenRouter llama-3.2-3b:free (any provider whose key file is absent is skipped gracefully).
+- **Flags:** `--dry-run` (initialise everything, skip API calls), `--questions 1,5,10` (run a subset first).
+
+---
+
+## What's next
+
+- **Provider comparison re-run with unified prompts.** First run (`2026-05-16_204857`) used inconsistent prompts per provider — quality scores are not fully comparable. Re-run using `run_multi_model_comparison.py` with fresh daily quota. This gives the valid cross-provider quality table for §4.6 / §5.5b of the thesis.
+- **Run the 30-question test set.** Use `run_multi_model_comparison.py` (or manually via the UI with `manual_test_30.md`). Log results to the DB and score against `manual_test_30_answers.json`.
 - **Automated regression suite.** Run the routing + baseline + judge scripts on every change, fail loudly on regressions.
-- **Real-usage data collection.** `QueryLogger` is live — accumulate a fixed window of real student usage before finalising the Results section.
-- **Thesis writing.** Methodology 4.1–4.6 are ready to draft (material in `reports/02_*` and `reports/17_*`). Start here.
+- **Real-usage data collection.** `QueryLogger` is live — accumulate a fixed window of real student usage before finalising the Results section (Table 8 in thesis).

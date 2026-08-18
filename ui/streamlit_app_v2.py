@@ -19,7 +19,7 @@ from src.llm.conversation_memory import ConversationMemory
 # Page config
 st.set_page_config(
     page_title="ПСАА Асистент — ФЕИТ",
-    page_icon="📚",
+    page_icon="📕",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -136,7 +136,9 @@ def detect_language(text: str) -> str:
     try:
         from src.retrieval.enhanced_language_detector import EnhancedLanguageDetector
         lang, _, _ = EnhancedLanguageDetector().detect_language(text)
-        return lang
+        # Mixed Cyrillic+Latin (a Macedonian question with an embedded English term)
+        # is answered in Macedonian — there is no separate "mixed" reply mode.
+        return "mk" if lang == "mixed" else lang
     except Exception:
         cyrillic = len(re.findall(r'[а-яА-ЯЃЅЈЉЊЌЏѓѕјљњќџ]', text))
         total_letters = len(re.findall(r'[a-zA-Zа-яА-ЯЃЅЈЉЊЌЏѓѕјљњќџ]', text))
@@ -146,16 +148,34 @@ def detect_language(text: str) -> str:
 
 
 @st.cache_resource
+def get_retriever_stack():
+    """Heavy, model-independent stack: embedding model + vector store + retriever.
+
+    Cached with NO arguments, so it is built exactly once and shared across every
+    model choice. Switching models no longer reloads the ~2GB e5-base embedder,
+    which was the source of the per-switch RAM/pagefile leak.
+    """
+    from src.vectorstore.vector_store_manager import VectorStoreManager
+    from src.retrieval.hybrid_smart_retriever import HybridSmartRetriever
+    vsm = VectorStoreManager(collection_name="dsa_rag_test")
+    vsm.create_collection(reset=False)
+    return vsm, HybridSmartRetriever(vsm)
+
+
+@st.cache_resource
 def initialize_pipeline(model_choice: str):
     """
     Initialize RAG pipeline with caching.
-    
+
     AUTO-INITIALIZES on app load!
+
+    Only the lightweight, model-specific parts (generator, pipeline wiring,
+    logger session) live in this per-model cache entry. The heavy embedder /
+    vector store is pulled from get_retriever_stack() and shared, so picking a
+    different model no longer stacks another embedder copy in memory.
     """
     try:
         from pathlib import Path
-        from src.vectorstore.vector_store_manager import VectorStoreManager
-        from src.retrieval.hybrid_smart_retriever import HybridSmartRetriever
         from src.llm.rag_pipeline import RAGPipeline
         from src.llm.groq_generator import GroqGenerator
         from src.llm.gemini_generator import GeminiGenerator
@@ -185,14 +205,11 @@ def initialize_pipeline(model_choice: str):
             groq_models = {
                 "Llama 3.3 70B (Best)": "llama-3.3-70b-versatile",
                 "Llama 3.1 8B (Fast)": "llama-3.1-8b-instant",
-                "Mixtral 8x7B (Alternative)": "mixtral-8x7b-32768",
             }
             model_name = groq_models.get(model_choice, "llama-3.3-70b-versatile")
             generator = GroqGenerator(model_name=model_name)
 
-        vsm = VectorStoreManager(collection_name="dsa_rag_test")
-        vsm.create_collection(reset=False)
-        retriever = HybridSmartRetriever(vsm)
+        vsm, retriever = get_retriever_stack()
 
         logger = QueryLogger(db_path="data/logs/queries.db", app_version="phase7-dev")
         logger.start_session(metadata={"ui": "streamlit_v2", "model": label})
@@ -257,7 +274,6 @@ with st.sidebar:
             # Groq (free tier, fast)
             "Llama 3.3 70B (Best)",
             "Llama 3.1 8B (Fast)",
-            "Mixtral 8x7B (Alternative)",
             # Google Gemini (free tier)
             "Gemini 2.5 Flash (Google)",
             # OpenRouter free models

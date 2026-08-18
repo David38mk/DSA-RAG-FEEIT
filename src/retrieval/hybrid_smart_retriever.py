@@ -262,7 +262,8 @@ class HybridSmartRetriever:
         """Detect query language (Phase 5 enhanced detector)"""
         if self.language_detector:
             language, _, _ = self.language_detector.detect_language(query)
-            return language
+            # Mixed-script queries are treated as Macedonian (see CONTEXT.md).
+            return "mk" if language == "mixed" else language
         else:
             # Fallback: Simple Cyrillic ratio
             cyrillic = len(re.findall(r'[а-яА-ЯЃЅЈЉЊЌЏѓѕјљњќџ]', query))
@@ -341,8 +342,15 @@ class HybridSmartRetriever:
         """Hybrid semantic + metadata search (Phase 5)"""
         semantic_results = self.route_query(query, n_results * 2)
         
-        intent, _, _ = self.detect_intent_hybrid(query, self.detect_language(query))
-        language = self.detect_language(query)
+        # Reuse the intent/language already resolved by route_query — re-detecting
+        # here fires a second LLM classifier call on the slow path (doubling the
+        # free-tier routing cost) and can disagree with the filter intent.
+        routing = semantic_results.get("routing", {})
+        language = routing.get("language") or self.detect_language(query)
+        try:
+            intent = QueryIntent(routing.get("intent", QueryIntent.MIXED.value))
+        except ValueError:
+            intent = QueryIntent.MIXED
         
         for result in semantic_results["results"]:
             metadata = result["metadata"]
@@ -366,7 +374,10 @@ class HybridSmartRetriever:
             result["metadata_boost"] = metadata_score
         
         semantic_results["results"].sort(key=lambda x: x["hybrid_score"], reverse=True)
-        semantic_results["results"] = semantic_results["results"][:n_results]
+        # Adaptive final count: SUPPORT surfaces more FAQ/admin context (the 41-entry
+        # FAQ means the answering entry can rank past k); TECHNICAL needs only top-k.
+        final_n = min(n_results * 2, 20) if intent == QueryIntent.SUPPORT else n_results
+        semantic_results["results"] = semantic_results["results"][:final_n]
         semantic_results["search_type"] = "hybrid"
         
         return semantic_results

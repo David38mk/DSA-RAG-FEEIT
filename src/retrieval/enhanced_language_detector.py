@@ -73,6 +73,19 @@ class EnhancedLanguageDetector:
             'od': r'\b(од|od)\b',
             'vo': r'\b(во|vo)\b',
             'za': r'\b(за|za)\b',
+
+            # Conjunctions / pronouns (Latin-MK gap fix: a query like
+            # "objasni rekurzija i kako da ja presmetame..." matched 0 words
+            # and fell through to English). Only distinctly-Macedonian forms —
+            # 'i'/'a' are deliberately excluded (they collide with English).
+            'da': r'\b(да|da)\b',
+            'kako': r'\b(како|kako)\b',
+            'ja': r'\b(ја|ja)\b',
+            'se': r'\b(се|se)\b',
+            'gi': r'\b(ги|gi)\b',
+            'kaj': r'\b(кај|kaj)\b',
+            'deka': r'\b(дека|deka)\b',
+            'ako': r'\b(ако|ako)\b',
         }
         
         # Compile patterns for efficiency

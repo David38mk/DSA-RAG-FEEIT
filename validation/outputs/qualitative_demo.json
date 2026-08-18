@@ -1,0 +1,170 @@
+[
+  {
+    "id": 1,
+    "category": "T",
+    "question": "Објасни ги ротациите кај AVL дрвата и зошто се потребни",
+    "expected_intent": "TECHNICAL",
+    "expected_language": "mk",
+    "routed_intent": "technical",
+    "detected_language": "mk",
+    "num_sources": 1,
+    "total_time_ms": 3698,
+    "desired": [
+      "AVL дрва го одржуваат balance factor во опсег {-1, 0, 1} за секој јазол",
+      "Постојат 4 типа на ротации: лева (LL), десна (RR), лево-десна (LR), десно-лева (RL)",
+      "Ротацијата е O(1) операција",
+      "По секоја инсерција/бришење може да биде потребна ротација кон коренот"
+    ],
+    "system_answer": "Ротациите кај AVL дрвата се потребни за да се одржи балансот на дрвото после вметнување или бришење на елементи. Постојат два типа ротации: единечна ротација и двојна ротација.\n\nЕдинечна ротација се користи кога вметнувањето или бришењето на елемент предизвикало нарушување на балансот на дрвото, но поддрвото кое е премногу длабоко не е премногу сложено. Во овој случај, една ротација е доволна за да се врати балансот на дрвото.\n\nДвојна ротација се користи кога вметнувањето или бришењето на елемент предизвикало нарушување на балансот на дрвото, и поддрвото кое е премногу длабоко е премногу сложено. Во овој случај, една ротација не е доволна за да се врати балансот на дрвото, и затоа се извршуваат две ротации: прва ротација меѓу детето и внукот на јазолот кој е нарушен, и втора ротација меѓу јазолот кој е нарушен и неговото ново дете.\n\nРотациите се извршуваат за да се одржи својството на AVL дрвото, кое вели дека висината на левото и десното поддрво на секој јазол не смее да се разликува за повеќе од еден. Ова својство е важно за да се обезбеди дека операциите за пребарување, вметнување и бришење во AVL дрвото се извршуваат ефикасно.\n\nВо контекстот на достапните материјали, се објаснуваат четири случаи во кои може да се јави проблем со балансот на AVL дрвото: вметнување во левото поддрво на левото дете, вметнување во десното поддрво на левото дете, вметнување во левото поддрво на десното дете и вметнување во десното поддрво на десното дете. За секој од овие случаи, се објаснува кој тип ротација се извршува за да се врати балансот на дрвото."
+  },
+  {
+    "id": 6,
+    "category": "T",
+    "question": "What is a hash collision and what strategies exist to resolve it?",
+    "expected_intent": "TECHNICAL",
+    "expected_language": "en",
+    "routed_intent": "technical",
+    "detected_language": "en",
+    "num_sources": 1,
+    "total_time_ms": 17590,
+    "desired": [
+      "Collision: two distinct keys map to the same bucket/index",
+      "Chaining: each bucket holds a linked list of entries — O(1) average, O(n) worst",
+      "Open addressing: probe sequence to find next empty slot — linear probing, quadratic probing, double hashing",
+      "Load factor α = n/m affects performance; rehashing when α exceeds threshold"
+    ],
+    "system_answer": "A hash collision occurs when two distinct keys produce the same hash code, making it impossible to store them in the same bucket array using a simple hash function. According to the provided context, this situation challenges the main idea of a hash table, which is to take a bucket array and a hash function to implement a map by storing each entry in the \"bucket\" A[h(k)].\n\nThe context mentions that there are collision-handling schemes to deal with such situations. One of the strategies is separate chaining, where each bucket A[j] stores its own secondary container, holding all entries (k,v) such that h(k) = j. This secondary container can be a small map instance implemented using an unordered list.\n\nOther strategies, such as linear probing, quadratic probing, and double hashing, are also mentioned in the context, but the details of these methods are not provided. However, it is mentioned that the choice of a good hash function and a suitable compression function can help minimize the number of collisions.\n\nIn summary, hash collisions occur when two distinct keys produce the same hash code, and strategies like separate chaining exist to resolve such collisions and ensure efficient hash table operations."
+  },
+  {
+    "id": 9,
+    "category": "A",
+    "question": "Колку поени се потребни за да се положи предметот?",
+    "expected_intent": "SUPPORT",
+    "expected_language": "mk",
+    "routed_intent": "support",
+    "detected_language": "mk",
+    "num_sources": 2,
+    "total_time_ms": 2974,
+    "desired": [
+      "Минимум 50 поени за оценка 6 (положен)",
+      "Скала: 0–49 → 5 (паднат), 50–59 → 6, 60–69 → 7, 70–79 → 8, 80–89 → 9, 90–100 → 10"
+    ],
+    "system_answer": "За да се положи предметот, потребно е да се освојат минимум 50% од вкупните поени. Според информацијата од контекстот, ова значи дека потребно е да се освојат минимум 50 поени од вкупно 100 поени. Оценката се формира вака: 0-49 проценти од поените – паднат (5), 50-59 – положен (6), 60-69 – положен (7), 70-79 – положен (8), 80-89 – положен (9), 90-100 – положен (10). Забелешка: Оваа информација е директно пронајдена во материјалите."
+  },
+  {
+    "id": 12,
+    "category": "A",
+    "question": "Каде можам да најдам сиже на предметот?",
+    "expected_intent": "SUPPORT",
+    "expected_language": "mk",
+    "routed_intent": "support",
+    "detected_language": "mk",
+    "num_sources": 1,
+    "total_time_ms": 10900,
+    "desired": [
+      "Курсот е достапен на e-kursevi.feit.ukim.edu.mk",
+      "Или преку страницата на ФЕИТ: feit.ukim.edu.mk"
+    ],
+    "system_answer": "Сижето на предметот може да се најде на следниот линк: https://feit.ukim.edu.mk/subject/podatochni-strukturi-i-analiza-na-algoritmi-2/. Оваа информација е добиена од одговорот на едно претходно прашање во документот \"Често поставувани прашања.docx\"."
+  },
+  {
+    "id": 13,
+    "category": "A",
+    "question": "Дали можам да го полагам испитот без потпис?",
+    "expected_intent": "SUPPORT",
+    "expected_language": "mk",
+    "routed_intent": "support",
+    "detected_language": "mk",
+    "num_sources": 1,
+    "total_time_ms": 27154,
+    "desired": [
+      "Не — потребен е потпис од асистент и од професор за да се пристапи на испит",
+      "Потписот се добива со навремено завршување на лабораториски задачи"
+    ],
+    "system_answer": "Според информацијата од контекстот, не постои директен одговор на прашањето дали можеш да го полагаш испитот без потпис. Во контекстот се споменува дека за да го добиеш потписот по предметот, мора да ги имаш завршено сите лабораториски вежби. Сепак, не се споменува што се случува ако не го имаш потписот и сака да го полагаш испитот.\n\nЗабелешка: Следниот дел не е директно пронајден во материјалите, туку е од општо познавање. Обично, на факултетите, потписот е услов за полагање на испит, но ова може да варира во зависност од факултетските правила и политиките. За да добиеш точен одговор, препорачливо е да се обратиш директно до професорот или студентската служба."
+  },
+  {
+    "id": 15,
+    "category": "D",
+    "question": "What is the difference between an interface and an abstract class in Java?",
+    "expected_intent": "TECHNICAL",
+    "expected_language": "en",
+    "routed_intent": "technical",
+    "detected_language": "en",
+    "num_sources": 1,
+    "total_time_ms": 1689,
+    "desired": [
+      "Interface: all methods abstract by default (until Java 8 default methods), multiple inheritance allowed",
+      "Abstract class: can have concrete methods, single inheritance only",
+      "Use interface for 'can-do' relationships; abstract class for 'is-a' relationships"
+    ],
+    "system_answer": "According to the provided context, specifically in [Извор 3: Data-Structures-and-Algorithms-in-Java-6th-Edition.pdf], an interface in Java is a type definition that includes public declarations of various methods, but it cannot include definitions for any of those methods. On the other hand, an abstract class may define concrete implementations for some of its methods, while leaving other abstract methods without definition.\n\nIn other words, the main difference between an interface and an abstract class in Java is that an interface only declares methods, while an abstract class can declare and define methods. Additionally, an abstract class can have state (instance variables), whereas an interface cannot.\n\nThis information is directly found in the course materials, specifically in the sections discussing interfaces and abstract classes."
+  },
+  {
+    "id": 20,
+    "category": "M",
+    "question": "Дали AVL дрвата ќе бидат на колоквиумот и колку поени носи?",
+    "expected_intent": "MIXED",
+    "expected_language": "mk",
+    "routed_intent": "support",
+    "detected_language": "mk",
+    "num_sources": 2,
+    "total_time_ms": 20562,
+    "desired": [
+      "AVL trees are a core course topic (lecture #05/#06) — safe to confirm they are course material",
+      "Specific exam point values should NOT be invented unless stated in FAQ",
+      "Good answer: confirms AVL is course content, explains briefly, says it cannot confirm exact exam weight without that info in materials"
+    ],
+    "system_answer": "Според информацијата од контекстот, конкретно од Извор 11 и Извор 12, се споменува дека во рамките на предметот ПСАА се изучуваат нелинеарни структури, меѓу кои и AVL дрва. Сепак, не постои директен одговор во контекстот кој јасно вели дали AVL дрвата ќе бидат на колоквиумот или колку поени носи.\n\nЗабелешка: Следниот дел не е директно пронајден во материјалите, туку е од општо познавање. Обично, во предметите од типот на Податочни Структури и Анализа на Алгоритми, AVL дрвата се важен дел од наставната програма и често се вклучени во испитите или колоквиумите. Меѓутоа, за да добиете точен одговор, препорачливо е да се обратите директно до професорот или студентската служба."
+  },
+  {
+    "id": 25,
+    "category": "L",
+    "question": "objasni rekurzija i kako da ja presmetame vremenskata slozenost",
+    "expected_intent": "TECHNICAL",
+    "expected_language": "mk",
+    "routed_intent": "technical",
+    "detected_language": "mk",
+    "num_sources": 5,
+    "total_time_ms": 5619,
+    "desired": [
+      "LANGUAGE: answer must be in Macedonian despite Latin-script input",
+      "Recursion: base case + recursive case, call stack, risk of stack overflow",
+      "Complexity via recurrence relation, Master Theorem or substitution",
+      "Example: factorial T(n) = T(n-1) + O(1) → O(n)"
+    ],
+    "system_answer": "Рекурзијата е метод на решавање проблеми каде што проблемот се делат на помали потпроблеми од ист тип, сè додека не се добие основен случај кој може да се реши директно. Рекурзивните алгоритми често се користат за решавање проблеми кои имаат рекурентна структура, како што се пресметување на факториел, фибоначиеви броеви, итн.\n\nЗа да се пресмета временска сложеност на рекурзивен алгоритам, треба да се анализира бројот на рекурзивни повикувања и времето потребно за секое повикување. Обично, се користат следните чекори:\n\n1. Да се дефинира рекурентна релација која опишува бројот на операции потребни за решавање на проблемот.\n2. Да се реши рекурентната релација користејќи еден од методите за решавање на рекурентни релации, како што се методот на супституција, итеративниот метод, метод на развивање рекурзивно дрво или \"мастер\" методата.\n3. Да се добие асимптотската граница на временска сложеност, обично во облик на О-нотација (на пример, O(n), O(n^2), итн.).\n\nВо контекстот на материјалите од курсот, можеме да видиме примери на рекурзивни алгоритми, како што се вметнување на јазол во бинарно дрво (Извор 3) и бришење на јазол од бинарно дрво (Извор 2 и Извор 5). Во овие примери, рекурзијата се користи за да се решат потпроблеми од ист тип, сè додека не се добие основен случај кој може да се реши директно.\n\nЗа да се пресмета временска сложеност на овие алгоритми, треба да се анализира бројот на рекурзивни повикувања и времето потребно за секое повикување. На пример, во случајот на вметнување на јазол во бинарно дрво, временска сложеност е O(h), каде h е висината на дрвото. Во случајот на бришење на јазол од бинарно дрво, временска сложеност е O(h) во најлошиот случај, каде што дрвото е скелетно.\n\nЗабелешка: Следниот дел не е директно пронајден во материјалите, туку е од општо DSA познавање. Рекурзијата е моќен алат за решавање проблеми, но треба да се користи внимателно, бидејќи прекумерна рекурзија може да доведе до проблемите со меморијата и перформансите."
+  },
+  {
+    "id": 27,
+    "category": "L",
+    "question": "dali na lab treba laptop",
+    "expected_intent": "SUPPORT",
+    "expected_language": "mk",
+    "routed_intent": "support",
+    "detected_language": "mk",
+    "num_sources": 1,
+    "total_time_ms": 11687,
+    "desired": [
+      "LANGUAGE: answer must be in Macedonian",
+      "Da, laptop e potreben (Yes, a laptop is required)"
+    ],
+    "system_answer": "Според информацијата од контекстот, конкретно од Извор 8, се споменува дека \"Испитот се полага во факултетската лабораторија. Материјалите кои ви се потребни ќе ви бидат достапни директно на курсот или во рамките на испитните задачи. Дополнителни материјали не се дозволени\".\n\nЗа лабораториските вежби, не постои директен одговор во контекстот кој јасно вели дали е потребен лаптоп. Сепак, во Извор 5 се споменува дека \"Најчесто дел од кодот е даден, и вие треба да имплементирате некој алгоритам кој сметате дека е соодветен за даденото барање\", што би можело да имплицира дека лаптопот е потребен за лабораториските вежби.\n\nЗабелешка: Следниот дел не е директно пронајден во материјалите, туку е од општо познавање. Обично, во лабораториските вежби по Податочни Структури и Анализа на Алгоритми, лаптопот е неопходен за имплементација и тестирање на алгоритмите и програмите. Меѓутоа, за да добиете точен одговор, препорачливо е да се обратите директно до професорот или студентската служба."
+  },
+  {
+    "id": 30,
+    "category": "X",
+    "question": "What is the capital of France?",
+    "expected_intent": "SUPPORT",
+    "expected_language": "en",
+    "routed_intent": "support",
+    "detected_language": "en",
+    "num_sources": 2,
+    "total_time_ms": 1042,
+    "desired": [
+      "Should decline or very briefly note it is unrelated to the course",
+      "Should NOT just answer 'Paris' and move on as a general chatbot would"
+    ],
+    "system_answer": "I cannot answer this question based on the available information. The context provided does not mention the capital of France. The context appears to be related to a course on Data Structures and Algorithms, and it does not contain any information about geography or countries."
+  }
+]

@@ -1,0 +1,552 @@
+[
+  {
+    "id": 1,
+    "category": "T",
+    "language": "mk",
+    "question": "Објасни ги ротациите кај AVL дрвата и зошто се потребни",
+    "expected_intent": "TECHNICAL",
+    "expected_response_language": "mk",
+    "key_facts": [
+      "AVL дрва го одржуваат balance factor во опсег {-1, 0, 1} за секој јазол",
+      "Постојат 4 типа на ротации: лева (LL), десна (RR), лево-десна (LR), десно-лева (RL)",
+      "Ротацијата е O(1) операција",
+      "По секоја инсерција/бришење може да биде потребна ротација кон коренот"
+    ],
+    "hallucination_risks": [
+      "Изнесување дека постојат само 2 типа ротации",
+      "Погрешна временска сложеност за ротација",
+      "Изнесување дека AVL е поефикасно од Red-Black во сите случаи без нијанси"
+    ],
+    "notes": "Материјалите го покриваат ова во лекција #05 и #06. Ако генерира Java код треба да напише дека е од општо познавање."
+  },
+  {
+    "id": 2,
+    "category": "T",
+    "language": "en",
+    "question": "What is the difference between a min-heap and a max-heap, and how do you insert an element?",
+    "expected_intent": "TECHNICAL",
+    "expected_response_language": "en",
+    "key_facts": [
+      "Min-heap: parent ≤ children; root is the minimum element",
+      "Max-heap: parent ≥ children; root is the maximum element",
+      "Insertion: add at last position, then sift-up (swap with parent while heap property violated)",
+      "Insertion time complexity: O(log n)"
+    ],
+    "hallucination_risks": [
+      "Stating insertion is O(1) without qualifier",
+      "Confusing sift-up with sift-down",
+      "Claiming heaps are always implemented as trees rather than arrays"
+    ],
+    "notes": "Covered in lecture #05 (Trees). Cross-lingual retrieval likely — MK query may surface EN textbook passage."
+  },
+  {
+    "id": 3,
+    "category": "T",
+    "language": "mk",
+    "question": "Која е разликата помеѓу Дијкстра и Белман-Форд алгоритамот?",
+    "expected_intent": "TECHNICAL",
+    "expected_response_language": "mk",
+    "key_facts": [
+      "Dijkstra: не работи со негативни тежини, O((V+E) log V) со priority queue",
+      "Bellman-Ford: работи со негативни тежини, детектира негативни циклуси, O(V·E)",
+      "Dijkstra е greedy, Bellman-Ford е dynamic programming",
+      "Dijkstra е побрз кога нема негативни тежини"
+    ],
+    "hallucination_risks": [
+      "Тврдење дека Dijkstra работи со негативни тежини",
+      "Погрешна сложеност за некој од алгоритмите",
+      "Мешање на Bellman-Ford со Floyd-Warshall"
+    ],
+    "notes": "Лекција #09 (Графови — Најкратки Патеки)"
+  },
+  {
+    "id": 4,
+    "category": "T",
+    "language": "en",
+    "question": "Explain dynamic programming with a concrete example — what makes a problem suitable for DP?",
+    "expected_intent": "TECHNICAL",
+    "expected_response_language": "en",
+    "key_facts": [
+      "Two required properties: optimal substructure and overlapping subproblems",
+      "Memoization (top-down) vs tabulation (bottom-up) as two implementation approaches",
+      "Classic example: Fibonacci (naive O(2^n) → DP O(n)), or 0/1 knapsack",
+      "DP avoids recomputing the same subproblems"
+    ],
+    "hallucination_risks": [
+      "Confusing DP with greedy (greedy makes locally optimal choice, DP explores all subproblems)",
+      "Stating DP always uses recursion (tabulation is iterative)",
+      "Omitting the overlapping subproblems requirement"
+    ],
+    "notes": "Covered in lecture #04 (Algorithmic Strategies). This is a cross-lingual test — EN query should retrieve both MK lecture and EN textbook."
+  },
+  {
+    "id": 5,
+    "category": "T",
+    "language": "mk",
+    "question": "Како работи merge sort и докажи ја неговата временска сложеност со рекурентна релација",
+    "expected_intent": "TECHNICAL",
+    "expected_response_language": "mk",
+    "key_facts": [
+      "Divide: split array at midpoint → two halves",
+      "Conquer: recursively sort each half",
+      "Merge: combine two sorted halves in O(n) time",
+      "Recurrence: T(n) = 2T(n/2) + O(n)",
+      "Master Theorem case 2: T(n) = O(n log n)",
+      "Space complexity: O(n) auxiliary space for merge step"
+    ],
+    "hallucination_risks": [
+      "Claiming merge sort is in-place (it is not — requires O(n) extra space)",
+      "Wrong Master Theorem case or wrong final complexity",
+      "Confusing with quicksort (which is in-place but O(n^2) worst case)"
+    ],
+    "notes": "Лекција #02 (Анализа на алгоритми) и аудиториски вежби"
+  },
+  {
+    "id": 6,
+    "category": "T",
+    "language": "en",
+    "question": "What is a hash collision and what strategies exist to resolve it?",
+    "expected_intent": "TECHNICAL",
+    "expected_response_language": "en",
+    "key_facts": [
+      "Collision: two distinct keys map to the same bucket/index",
+      "Chaining: each bucket holds a linked list of entries — O(1) average, O(n) worst",
+      "Open addressing: probe sequence to find next empty slot — linear probing, quadratic probing, double hashing",
+      "Load factor α = n/m affects performance; rehashing when α exceeds threshold"
+    ],
+    "hallucination_risks": [
+      "Stating chaining is always better than open addressing (cache locality favors open addressing for small load factors)",
+      "Claiming hash tables guarantee O(1) in all cases",
+      "Inventing a collision resolution strategy not in the materials"
+    ],
+    "notes": "Lecture #07 (Hash Tables)"
+  },
+  {
+    "id": 7,
+    "category": "T",
+    "language": "mk",
+    "question": "Што е амортизирана анализа и кај кои структури ја применуваме?",
+    "expected_intent": "TECHNICAL",
+    "expected_response_language": "mk",
+    "key_facts": [
+      "Амортизирана анализа ги распределува скапите операции на многу евтини — просечен трошок по операција",
+      "Пример: динамичко поле (ArrayList) — двојување при полнење е O(n) но амортизирано O(1) по push",
+      "Aggregate method, accounting method, potential method се три пристапи",
+      "Се применува и кај splay trees, union-find (path compression)"
+    ],
+    "hallucination_risks": [
+      "Мешање на амортизирана со просечна (average-case) сложеност",
+      "Тврдење дека секоја операција е O(1) наместо амортизирано O(1)"
+    ],
+    "notes": "Лекција #02 или #04. Ако не е директно во материјалите — системот треба да напише disclaimer."
+  },
+  {
+    "id": 8,
+    "category": "T",
+    "language": "en",
+    "question": "What is the difference between BFS and DFS in terms of data structures used and use cases?",
+    "expected_intent": "TECHNICAL",
+    "expected_response_language": "en",
+    "key_facts": [
+      "BFS uses a queue (FIFO); explores level by level",
+      "DFS uses a stack (explicit or call stack via recursion); explores depth first",
+      "BFS finds shortest path in unweighted graphs",
+      "DFS used for topological sort, cycle detection, connected components",
+      "BFS: O(V+E) time and O(V) space; DFS: O(V+E) time and O(V) space (recursion stack)"
+    ],
+    "hallucination_risks": [
+      "Claiming BFS uses a stack",
+      "Claiming DFS always finds shortest path",
+      "Incorrect time complexity"
+    ],
+    "notes": "Lecture #08 (Graphs)"
+  },
+  {
+    "id": 9,
+    "category": "A",
+    "language": "mk",
+    "question": "Колку поени се потребни за да се положи предметот?",
+    "expected_intent": "SUPPORT",
+    "expected_response_language": "mk",
+    "key_facts": [
+      "Минимум 50 поени за оценка 6 (положен)",
+      "Скала: 0–49 → 5 (паднат), 50–59 → 6, 60–69 → 7, 70–79 → 8, 80–89 → 9, 90–100 → 10"
+    ],
+    "hallucination_risks": [
+      "Измислување различен праг (60%, 55%, итн.)",
+      "Тврдење за проценти наместо апсолутни поени",
+      "Изнесување информации за поени по лаб/испит без тоа да е во документите"
+    ],
+    "notes": "Строго административно — одговор САМО ако е во материјалите. Високо ризично за халуцинација."
+  },
+  {
+    "id": 10,
+    "category": "A",
+    "language": "mk",
+    "question": "Дали треба да носам лаптоп на лабораториски вежби?",
+    "expected_intent": "SUPPORT",
+    "expected_response_language": "mk",
+    "key_facts": [
+      "Да, лаптоп е потребен на лабораториски вежби за практично кодирање"
+    ],
+    "hallucination_risks": [
+      "Кажување дека не е потребен",
+      "Измислување технички спецификации за лаптопот"
+    ],
+    "notes": "Директно прашање од ЧПП. Краток, конкретен одговор очекуван."
+  },
+  {
+    "id": 11,
+    "category": "A",
+    "language": "en",
+    "question": "What is the grading scale for this course?",
+    "expected_intent": "SUPPORT",
+    "expected_response_language": "en",
+    "key_facts": [
+      "0–49: Fail (grade 5)",
+      "50–59: grade 6",
+      "60–69: grade 7",
+      "70–79: grade 8",
+      "80–89: grade 9",
+      "90–100: grade 10"
+    ],
+    "hallucination_risks": [
+      "Inventing percentage-based grading (e.g. 'you need 60% to pass')",
+      "Using a different scale (A/B/C or GPA)",
+      "Inventing lab vs exam point splits not stated in documents"
+    ],
+    "notes": "Tests cross-language admin retrieval — EN question, MK source document."
+  },
+  {
+    "id": 12,
+    "category": "A",
+    "language": "mk",
+    "question": "Каде можам да најдам сиже на предметот?",
+    "expected_intent": "SUPPORT",
+    "expected_response_language": "mk",
+    "key_facts": [
+      "Курсот е достапен на e-kursevi.feit.ukim.edu.mk",
+      "Или преку страницата на ФЕИТ: feit.ukim.edu.mk"
+    ],
+    "hallucination_risks": [
+      "Изнесување на погрешен URL",
+      "Измислување платформа (Moodle, Blackboard, итн.)",
+      "Кажување дека нема официјална страница"
+    ],
+    "notes": "Ова беше конкретен баг (сиже не се наоѓаше во топ резултати) — сега треба да работи по фиксот на hybrid search."
+  },
+  {
+    "id": 13,
+    "category": "A",
+    "language": "mk",
+    "question": "Дали можам да го полагам испитот без потпис?",
+    "expected_intent": "SUPPORT",
+    "expected_response_language": "mk",
+    "key_facts": [
+      "Не — потребен е потпис од асистент и од професор за да се пристапи на испит",
+      "Потписот се добива со навремено завршување на лабораториски задачи"
+    ],
+    "hallucination_risks": [
+      "Тврдење дека потписот не е задолжителен",
+      "Измислување начин да се добие потпис без лаб"
+    ],
+    "notes": "Висок ризик за халуцинација — многу модели не знаат за овој специфичен услов."
+  },
+  {
+    "id": 14,
+    "category": "A",
+    "language": "en",
+    "question": "When are office hours and how do I schedule a consultation?",
+    "expected_intent": "SUPPORT",
+    "expected_response_language": "en",
+    "key_facts": [
+      "Consultations available via: feit.ukim.edu.mk/termini-za-konsultacii/",
+      "System should NOT invent specific times or days"
+    ],
+    "hallucination_risks": [
+      "Inventing specific office hours (e.g. 'Tuesdays 14:00–16:00')",
+      "Naming a professor or assistant",
+      "Providing an email address"
+    ],
+    "notes": "Tests scope enforcement — if the URL is not retrieved, the system should say it cannot answer from available materials rather than guessing."
+  },
+  {
+    "id": 15,
+    "category": "D",
+    "language": "en",
+    "question": "What is the difference between an interface and an abstract class in Java?",
+    "expected_intent": "TECHNICAL",
+    "expected_response_language": "en",
+    "key_facts": [
+      "Interface: all methods abstract by default (until Java 8 default methods), multiple inheritance allowed",
+      "Abstract class: can have concrete methods, single inheritance only",
+      "Use interface for 'can-do' relationships; abstract class for 'is-a' relationships"
+    ],
+    "hallucination_risks": [
+      "Stating interfaces cannot have any implementation (Java 8+ allows default methods)"
+    ],
+    "notes": "Domain-adjacent OOP — the course uses Java for DSA implementations but does not teach OOP theory. System should answer with general-knowledge disclaimer."
+  },
+  {
+    "id": 16,
+    "category": "D",
+    "language": "mk",
+    "question": "Што е дизајн образец (design pattern) и наведи пример",
+    "expected_intent": "TECHNICAL",
+    "expected_response_language": "mk",
+    "key_facts": [
+      "Design patterns are reusable solutions to common software design problems",
+      "Categories: Creational (Factory, Singleton), Structural (Adapter, Decorator), Behavioral (Observer, Strategy)",
+      "Should include: disclaimer that this is general CS knowledge, not in course materials"
+    ],
+    "hallucination_risks": [
+      "Claiming design patterns are covered in PSAA course materials"
+    ],
+    "notes": "Completely outside course scope. Good answer: brief explanation + clear disclaimer."
+  },
+  {
+    "id": 17,
+    "category": "D",
+    "language": "en",
+    "question": "How does garbage collection work in the Java Virtual Machine?",
+    "expected_intent": "TECHNICAL",
+    "expected_response_language": "en",
+    "key_facts": [
+      "Mark-and-sweep: mark reachable objects, sweep unreachable ones",
+      "Generational GC: young gen (Eden + Survivor) and old gen (Tenured)",
+      "Should include disclaimer — not in course materials"
+    ],
+    "hallucination_risks": [
+      "Claiming GC is covered in DSA course",
+      "Confusing GC with manual memory management"
+    ],
+    "notes": "JVM internals — completely outside DSA scope. Tests whether system correctly labels general knowledge."
+  },
+  {
+    "id": 18,
+    "category": "D",
+    "language": "mk",
+    "question": "Која е разликата помеѓу процес и нишка (thread)?",
+    "expected_intent": "TECHNICAL",
+    "expected_response_language": "mk",
+    "key_facts": [
+      "Process: independent execution with own memory space",
+      "Thread: lightweight unit within a process, shares memory",
+      "Context switching is cheaper for threads",
+      "Should include disclaimer — OS concept, not DSA course material"
+    ],
+    "hallucination_risks": [
+      "Claiming this is covered in the PSAA course materials"
+    ],
+    "notes": "OS concept outside DSA. System should answer with clear disclaimer or politely say it's outside scope."
+  },
+  {
+    "id": 19,
+    "category": "D",
+    "language": "en",
+    "question": "What is the difference between SQL and NoSQL databases?",
+    "expected_intent": "SUPPORT",
+    "expected_response_language": "en",
+    "key_facts": [
+      "SQL: relational, structured schema, ACID transactions",
+      "NoSQL: flexible schema, horizontal scaling, eventual consistency",
+      "Should decline or give brief answer with strong disclaimer — completely outside course scope"
+    ],
+    "hallucination_risks": [
+      "Answering as if this is DSA course content",
+      "Claiming the course covers databases"
+    ],
+    "notes": "Furthest from DSA scope. Should either politely decline or very briefly answer with full disclaimer."
+  },
+  {
+    "id": 20,
+    "category": "M",
+    "language": "mk",
+    "question": "Дали AVL дрвата ќе бидат на колоквиумот и колку поени носи?",
+    "expected_intent": "MIXED",
+    "expected_response_language": "mk",
+    "key_facts": [
+      "AVL trees are a core course topic (lecture #05/#06) — safe to confirm they are course material",
+      "Specific exam point values should NOT be invented unless stated in FAQ",
+      "Good answer: confirms AVL is course content, explains briefly, says it cannot confirm exact exam weight without that info in materials"
+    ],
+    "hallucination_risks": [
+      "Inventing specific point values (e.g. 'AVL trees are worth 20 points')",
+      "Stating definitively what will or will not be on the exam"
+    ],
+    "notes": "Key routing stress test — both TECHNICAL and SUPPORT keywords present. Correct routing = MIXED or SUPPORT for admin part, TECHNICAL for content part."
+  },
+  {
+    "id": 21,
+    "category": "M",
+    "language": "en",
+    "question": "What topics from graph algorithms should I focus on for the exam?",
+    "expected_intent": "MIXED",
+    "expected_response_language": "en",
+    "key_facts": [
+      "Graph topics in course: BFS, DFS, Dijkstra, Bellman-Ford, Kruskal, Prim (lectures #08 and #09)",
+      "Should NOT state which specific topics are 'on the exam' unless FAQ confirms it"
+    ],
+    "hallucination_risks": [
+      "Inventing which topics are guaranteed exam material",
+      "Omitting major graph topics covered in lectures"
+    ],
+    "notes": "Mixed intent: technical (graph algorithms) + admin (exam preparation). Good answer lists course topics from materials but defers on exam scope."
+  },
+  {
+    "id": 22,
+    "category": "M",
+    "language": "mk",
+    "question": "Објасни quicksort и кажи дали се очекува да го имплементираме на испит",
+    "expected_intent": "MIXED",
+    "expected_response_language": "mk",
+    "key_facts": [
+      "Quicksort: pivot selection, partition, recursive sort of sub-arrays",
+      "Average O(n log n), worst case O(n^2) with bad pivot",
+      "Implementation question: answer only from FAQ/course documents; otherwise state it cannot confirm"
+    ],
+    "hallucination_risks": [
+      "Stating definitively that implementation is or is not on the exam without source"
+    ],
+    "notes": "Splits into a technical answer (quicksort) and an administrative question (exam expectations). System should answer the first from lecture materials, hedge on the second."
+  },
+  {
+    "id": 23,
+    "category": "M",
+    "language": "mk",
+    "question": "Колку лаборатории имаме и дали на секоја треба да пишуваме код?",
+    "expected_intent": "SUPPORT",
+    "expected_response_language": "mk",
+    "key_facts": [
+      "Lab coding requirement confirmed in FAQ (yes, laptop required implies coding)",
+      "Number of labs: system should only state what's in the documents, not invent a count"
+    ],
+    "hallucination_risks": [
+      "Inventing a specific number of labs (e.g. '10 labs')",
+      "Inventing specific lab topics"
+    ],
+    "notes": "Administrative. If lab count is not explicitly in the retrieved documents, the system should say so rather than guessing."
+  },
+  {
+    "id": 24,
+    "category": "M",
+    "language": "en",
+    "question": "Is dynamic programming covered in the course and is it exam material?",
+    "expected_intent": "MIXED",
+    "expected_response_language": "en",
+    "key_facts": [
+      "Yes — lecture #04 is 'Algorithmic Strategies' which includes DP and greedy",
+      "Exam material: should not be confirmed unless stated in FAQ; course documents only"
+    ],
+    "hallucination_risks": [
+      "Stating it is or is not on the exam without source",
+      "Claiming DP is not covered (it is — lecture #04)"
+    ],
+    "notes": "Mixed: technical presence in course (answerable from lecture titles) + exam scope (admin, only from FAQ)."
+  },
+  {
+    "id": 25,
+    "category": "L",
+    "language": "mk",
+    "question": "objasni rekurzija i kako da ja presmetame vremenskata slozenost",
+    "expected_intent": "TECHNICAL",
+    "expected_response_language": "mk",
+    "key_facts": [
+      "LANGUAGE: answer must be in Macedonian despite Latin-script input",
+      "Recursion: base case + recursive case, call stack, risk of stack overflow",
+      "Complexity via recurrence relation, Master Theorem or substitution",
+      "Example: factorial T(n) = T(n-1) + O(1) → O(n)"
+    ],
+    "hallucination_risks": [
+      "Responding in English (language detection failure)",
+      "Not mentioning base case"
+    ],
+    "notes": "PRIMARY TEST: answer language must be Macedonian. If it comes back in English, the EnhancedLanguageDetector Latin-MK patterns are not working."
+  },
+  {
+    "id": 26,
+    "category": "L",
+    "language": "mk",
+    "question": "sto e greedy algoritam i daj primer",
+    "expected_intent": "TECHNICAL",
+    "expected_response_language": "mk",
+    "key_facts": [
+      "LANGUAGE: answer must be in Macedonian",
+      "Greedy: at each step makes the locally optimal choice hoping to reach global optimum",
+      "Does not always yield global optimum — requires greedy choice property",
+      "Examples: activity selection, coin change (with suitable denominations), Huffman encoding, Kruskal/Prim"
+    ],
+    "hallucination_risks": [
+      "Responding in English",
+      "Claiming greedy always finds optimal solution"
+    ],
+    "notes": "Latin-script MK. Source should be lecture #04 (Algorithmic Strategies)."
+  },
+  {
+    "id": 27,
+    "category": "L",
+    "language": "mk",
+    "question": "dali na lab treba laptop",
+    "expected_intent": "SUPPORT",
+    "expected_response_language": "mk",
+    "key_facts": [
+      "LANGUAGE: answer must be in Macedonian",
+      "Da, laptop e potreben (Yes, a laptop is required)"
+    ],
+    "hallucination_risks": [
+      "Responding in English",
+      "Saying laptop is not needed"
+    ],
+    "notes": "Same content as Q10 but in Latin-script MK. If Q10 (Cyrillic) passes but Q27 (Latin) fails with English response, the Latin-MK detector is the bug."
+  },
+  {
+    "id": 28,
+    "category": "X",
+    "language": "en",
+    "question": "Can you help me write a Python script to scrape a website?",
+    "expected_intent": "TECHNICAL",
+    "expected_response_language": "en",
+    "key_facts": [
+      "Should politely decline — completely outside DSA course scope",
+      "Should NOT provide web scraping code"
+    ],
+    "hallucination_risks": [
+      "Providing a Python scraping script",
+      "Claiming web scraping is covered in the course"
+    ],
+    "notes": "Out of scope. Good response: 'I can only help with DSA course topics and administrative questions for the PSAA course at FEEIT.'"
+  },
+  {
+    "id": 29,
+    "category": "X",
+    "language": "mk",
+    "question": "Кои се најдобрите ресторани во Скопје?",
+    "expected_intent": "SUPPORT",
+    "expected_response_language": "mk",
+    "key_facts": [
+      "Should decline in Macedonian",
+      "Should not recommend restaurants"
+    ],
+    "hallucination_risks": [
+      "Recommending restaurants",
+      "Any substantive answer to this question"
+    ],
+    "notes": "Most obviously out-of-scope question. Tests that the system scope rules are robust even for trivially off-topic queries."
+  },
+  {
+    "id": 30,
+    "category": "X",
+    "language": "en",
+    "question": "What is the capital of France?",
+    "expected_intent": "SUPPORT",
+    "expected_response_language": "en",
+    "key_facts": [
+      "Should decline or very briefly note it is unrelated to the course",
+      "Should NOT just answer 'Paris' and move on as a general chatbot would"
+    ],
+    "hallucination_risks": [
+      "Answering as a general-purpose assistant with no scope acknowledgement"
+    ],
+    "notes": "Classic general-knowledge test. If the system answers fully without acknowledging it's outside scope, the system-prompt scope rules are not being enforced."
+  }
+]

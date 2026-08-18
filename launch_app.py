@@ -30,13 +30,20 @@ def launch():
     # This is the Python equivalent of $env:GROQ_API_KEY = '...'
     os.environ["GROQ_API_KEY"] = api_key
 
-    # 4. Run Streamlit as a subprocess
-    # We include the --server.fileWatcherType none flag to prevent the Torch crash
+    # Stop `transformers` from importing TensorFlow — this project uses the torch
+    # backend only, and TF loading alongside torch makes the embedding-model load
+    # segfault (exit 0xC0000005) from two clashing native runtimes. These are just
+    # environment variables for the launched process; NO packages are changed.
+    os.environ["USE_TF"] = "0"
+    os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
+
+    # 4. Run Streamlit as a subprocess (uses your normal `python` on PATH).
+    # --server.fileWatcherType none avoids the known Streamlit/torch watcher crash.
     print(f"🚀 Launching Streamlit app: {app_path}...")
-    
+
     cmd = [
-        "python", "-m", "streamlit", "run", 
-        str(app_path), 
+        "python", "-m", "streamlit", "run",
+        str(app_path),
         "--server.fileWatcherType", "none"
     ]
 

@@ -68,7 +68,7 @@ class GroqGenerator(BaseGenerator):
             )
             answer = response.choices[0].message.content
             self.stats["total_generations"] += 1
-            self.stats["by_language"][language] += 1
+            self.stats["by_language"][language] = self.stats["by_language"].get(language, 0) + 1
             if hasattr(response, "usage"):
                 self.stats["total_tokens"] += response.usage.total_tokens
 

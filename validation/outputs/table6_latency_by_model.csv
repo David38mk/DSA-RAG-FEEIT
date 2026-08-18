@@ -1,0 +1,12 @@
+Модел,N,Медијана вкупно (ms),p95 (ms)
+gemma2-9b-it,1,819.0,819.0
+meta-llama/llama-3.1-8b-instruct:free,1,948.0,948.0
+mixtral-8x7b-32768,4,972.0,2203.0
+llama-3.3-70b-versatile,14,1796.0,17402.0
+llama-3.1-8b-instant,7,2159.0,3085.0
+gemini-1.5-flash,1,2967.0,2967.0
+gemini-2.0-flash,3,3130.0,6116.0
+gemini-2.5-flash,29,3693.0,14352.0
+mistralai/mistral-7b-instruct:free,2,15558.0,26649.0
+meta-llama/llama-3.2-3b-instruct:free,8,136741.0,199280.0
+meta-llama/llama-3.3-70b-instruct:free,5,139672.0,144979.0
