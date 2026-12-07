@@ -253,6 +253,14 @@ Decision ladder (line 140-170):
 
 ---
 
+### 7b. Query time, step 1½ — transliterate romanized MK before embedding — `src/retrieval/transliterator.py`
+
+Detection alone is not enough. e5-base was trained on Cyrillic Macedonian, so a correctly-detected Latin-script query such as `sto e greedy algoritam i daj primer` still embeds as low-signal Latin text and pulls generic English textbook pages (exercise index, bibliography, preface) ahead of the right slides. Measured on the 14 Cyrillic queries of the manual-30 set (`papers/ieas_merged/exp_translit.py`): mechanical romanization drops top-1 similarity 0.696 → 0.624, keeps only 47 % of the native top-7 and lowers partition precision 0.905 → 0.810; mapping back to Cyrillic restores the native ranking exactly.
+
+`HybridSmartRetriever.prepare_query()` therefore runs the detector and, **only when `debug_info['method']` is `latin_macedonian_words` or `weak_macedonian_signal`**, hands `to_cyrillic(query)` to `vsm.search()`. Cyrillic, mixed-script and English queries pass through untouched. The transliteration is a digraph-first character table (`dzh zh ch sh gj kj lj nj dz`, then singles; informal `q→ќ`, `w→в`, `x→кс`, `y→ј`) with a `TECHNICAL_KEEP` exception list (`AVL`, `greedy`, `hash`, …) plus all-caps acronyms and camelCase identifiers left in Latin. The **original** query is what the intent rules see, what the LLM prompt receives and what the logger stores; `results["routing"]` carries `search_query` and `transliterated: bool` so the UI/eval can show what was actually embedded.
+
+⚠ **Sharp edge — `rag_pipeline.query(use_routing=False)` bypasses this** and calls `vsm.search(question)` raw; so does the retrieval-eval script's `semantic` arm (by design: it measures the un-conditioned baseline).
+
 ## 8. Query time, step 2 — intent routing — `src/retrieval/hybrid_smart_retriever.py`
 
 Intent decides **which slice of the corpus** to search. Three intents: `TECHNICAL`, `SUPPORT`, `MIXED`.

@@ -24,6 +24,8 @@ except ImportError:
     print("Warning: EnhancedLanguageDetector not found. Install from Phase 5.")
     EnhancedLanguageDetector = None
 
+from src.retrieval.transliterator import to_cyrillic, is_romanized
+
 # Import LLM classifier from Phase 6
 try:
     from src.retrieval.llm_intent_classifier import LLMIntentClassifier
@@ -271,7 +273,27 @@ class HybridSmartRetriever:
             total = cyrillic + latin
             ratio = cyrillic / total if total > 0 else 0
             return "mk" if ratio > 0.3 else "en"
-    
+
+    def prepare_query(self, query: str) -> Tuple[str, str, bool]:
+        """
+        Detect language and build the string that goes to the embedder.
+
+        Romanized Macedonian ("objasni AVL drva") is transliterated to Cyrillic
+        for retrieval only: e5-base embeds the Latin form as low-signal text
+        (top-1 similarity -0.07, under half of the native top-7 retained on the
+        manual-30 set). The original query is kept for intent rules, the LLM
+        prompt and the logger.
+
+        Returns: (language, search_query, transliterated)
+        """
+        if not self.language_detector:
+            return self.detect_language(query), query, False
+        language, _, debug = self.language_detector.detect_language(query)
+        language = "mk" if language == "mixed" else language
+        if is_romanized(debug):
+            return language, to_cyrillic(query), True
+        return language, query, False
+
     def route_query(self, query: str, n_results: int = 5, use_hybrid: bool = True) -> Dict:
         """
         Route query using hybrid classification.
@@ -284,9 +306,9 @@ class HybridSmartRetriever:
         Returns:
             Search results with routing metadata
         """
-        # Detect language
-        language = self.detect_language(query)
-        
+        # Detect language; romanized MK is transliterated for the embedder only
+        language, search_query, transliterated = self.prepare_query(query)
+
         # Detect intent (hybrid or rules-only)
         if use_hybrid and self.use_llm:
             intent, confidence, debug_info = self.detect_intent_hybrid(query, language)
@@ -310,7 +332,7 @@ class HybridSmartRetriever:
             # FAQ/admin chunks are short (~150-300 chars vs ~1500 for lecture slides)
             # so fetching more is cheap token-wise and improves recall on the 41-entry FAQ
             support_n = min(n_results * 2, 20)
-            results = self.vsm.search(query, support_n, filter_metadata=filter_dict)
+            results = self.vsm.search(search_query, support_n, filter_metadata=filter_dict)
             strategy = "Support search (FAQ + Admin)"
 
         elif intent == QueryIntent.TECHNICAL:
@@ -319,11 +341,11 @@ class HybridSmartRetriever:
                     "$in": ["lecture_slides", "supplementary_slides", "textbook"]
                 }
             }
-            results = self.vsm.search(query, n_results, filter_metadata=filter_dict)
+            results = self.vsm.search(search_query, n_results, filter_metadata=filter_dict)
             strategy = "Technical content search"
-            
+
         else:  # MIXED
-            results = self.vsm.search(query, n_results, filter_metadata=None)
+            results = self.vsm.search(search_query, n_results, filter_metadata=None)
             strategy = "General search"
         
         # Add routing metadata
@@ -331,6 +353,8 @@ class HybridSmartRetriever:
             "intent": intent.value,
             "intent_confidence": confidence,
             "language": language,
+            "search_query": search_query,
+            "transliterated": transliterated,
             "strategy": strategy,
             "classification_method": debug_info.get("method", "unknown"),
             "classification_debug": debug_info
